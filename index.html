@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>학급 아카이브 포털</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 모바일 하단 탭 바 여백 확보 */
+        @media (max-width: 767px) {
+            body {
+                padding-bottom: 4.5rem;
+            }
+        }
+        /* 스크롤바 깔끔하게 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('photo')">
+                <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-sm">A</span>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">학급 아카이브 포털</h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">2026학년도 우리 반 기록 저장소</p>
+                </div>
+            </div>
+
+            <!-- PC/태블릿 네비게이션 -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchTab('photo')" id="nav-photo" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm">
+                    📷 사진 게시판
+                </button>
+                <button onclick="switchTab('free')" id="nav-free" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    💬 자유게시판
+                </button>
+                <button onclick="switchTab('notice')" id="nav-notice" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    📢 안내판
+                </button>
+            </nav>
+
+            <!-- 작성 버튼 -->
+            <button onclick="openWriteModal()" class="px-3.5 sm:px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+                <span>+</span>
+                <span id="writeBtnLabel">사진 올리기</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- 히어로/검색 바 -->
+        <section class="bg-gradient-to-br from-indigo-600 to-blue-500 rounded-2xl p-5 sm:p-7 text-white shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 id="sectionTitle" class="text-xl sm:text-2xl font-bold mb-1">📷 사진 게시판</h2>
+                    <p id="sectionDesc" class="text-indigo-100 text-xs sm:text-sm">우리 반의 소중한 순간을 자유롭게 올리고 좋아요와 댓글로 소통해요.</p>
+                </div>
+                <div class="w-full sm:w-72 relative">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="제목, 내용, 작성자 검색..."
+                        class="w-full px-4 py-2.5 rounded-xl text-slate-900 bg-white/95 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-white shadow-sm text-sm"
+                    >
+                </div>
+            </div>
+        </section>
+
+        <!-- 데이터 안내 배너 -->
+        <div class="bg-amber-50 border border-amber-200/80 rounded-xl px-4 py-2.5 text-xs text-amber-800 flex items-start sm:items-center gap-2">
+            <span class="text-sm">💡</span>
+            <p>이 페이지는 브라우저 저장소(localStorage)를 사용합니다. 업로드한 사진과 글은 현재 기기와 브라우저에 자동 저장되며, 사진은 빠르게 저장되도록 자동 압축됩니다.</p>
+        </div>
+
+        <!-- 1. 사진 게시판 -->
+        <section id="tab-photo" class="tab-content fade-in">
+            <div id="photoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JS 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 2. 자유게시판 -->
+        <section id="tab-free" class="tab-content hidden fade-in">
+            <div id="freeList" class="space-y-4 max-w-3xl mx-auto">
+                <!-- JS 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 3. 안내판 -->
+        <section id="tab-notice" class="tab-content hidden fade-in">
+            <div id="noticeList" class="space-y-4 max-w-3xl mx-auto">
+                <!-- JS 렌더링 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 모바일 하단 탭 바 -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.03)]">
+        <button onclick="switchTab('photo')" id="mnav-photo" class="mnav-tab flex flex-col items-center justify-center flex-1 h-full text-indigo-600 font-semibold gap-0.5">
+            <span class="text-lg">📷</span>
+            <span class="text-[11px]">사진첩</span>
+        </button>
+        <button onclick="switchTab('free')" id="mnav-free" class="mnav-tab flex flex-col items-center justify-center flex-1 h-full text-slate-400 font-medium gap-0.5">
+            <span class="text-lg">💬</span>
+            <span class="text-[11px]">자유게시판</span>
+        </button>
+        <button onclick="switchTab('notice')" id="mnav-notice" class="mnav-tab flex flex-col items-center justify-center flex-1 h-full text-slate-400 font-medium gap-0.5">
+            <span class="text-lg">📢</span>
+            <span class="text-[11px]">안내판</span>
+        </button>
+    </nav>
+
+    <!-- 글/사진 작성 모달 -->
+    <div id="writeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl fade-in">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-900">새 글 작성</h3>
+                <button onclick="closeWriteModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center text-xl">&times;</button>
+            </div>
+            <form id="writeForm" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">작성자 이름 (또는 닉네임)</label>
+                    <input type="text" id="inputAuthor" required placeholder="예: 김민지" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">제목</label>
+                    <input type="text" id="inputTitle" required placeholder="제목을 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- 사진 업로드 필드 (사진 게시판 전용) -->
+                <div id="photoUploadField" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">사진 선택 (갤러리 / 카메라)</label>
+                    <input type="file" id="inputImage" accept="image/*" class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
+                    <div id="imagePreviewWrap" class="hidden mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                        <img id="imagePreview" src="" alt="미리보기" class="w-full max-h-64 object-contain">
+                    </div>
+                </div>
+
+                <!-- 공지 고정 옵션 (안내판 전용) -->
+                <div id="pinOptionField" class="hidden flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="inputPinned" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                    <label for="inputPinned" class="text-sm font-medium text-slate-700 cursor-pointer">📌 상단 중요 공지로 고정하기</label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">내용</label>
+                    <textarea id="inputContent" rows="4" required placeholder="내용을 자유롭게 작성해 주세요." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeWriteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition-colors">취소</button>
+                    <button type="submit" id="submitBtn" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors shadow-sm">올리기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 삭제 확인 모달 -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xs p-6 text-center shadow-xl fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-3">🗑️</div>
+            <h3 class="text-base font-bold text-slate-900 mb-1">정말 삭제할까요?</h3>
+            <p class="text-xs text-slate-500 mb-5">삭제된 게시물은 복구할 수 없습니다.</p>
+            <div class="flex gap-2">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">취소</button>
+                <button onclick="confirmDelete()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-all"></div>
+
+    <script>
+        const STORAGE_KEY = 'class_archive_portal_v1';
+        let currentTab = 'photo';
+        let searchQuery = '';
+        let compressedImageData = '';
+        let deleteTarget = null; // { tab, id }
+
+        const defaultData = {
+            photo: [
+                {
+                    id: 1,
+                    author: '반장',
+                    title: '우리 반 가을 현장체험학습 단체샷',
+                    content: '날씨도 정말 좋고 모두 즐겁게 다녀왔던 날! 추억으로 오래 남길게요.',
+                    image: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="800" height="500" fill="url(#g)"/><text x="50%" y="46%" font-family="sans-serif" font-size="38" font-weight="bold" fill="#ffffff" text-anchor="middle">📸 우리 반 추억 사진</text><text x="50%" y="56%" font-family="sans-serif" font-size="20" fill="#e0e7ff" text-anchor="middle">상단 [사진 올리기]로 실제 사진을 업로드해 보세요!</text></svg>`),
+                    date: '2026-12-10',
+                    likes: 12,
+                    liked: false,
+                    comments: [
+                        { author: '수진', text: '이 날 진짜 재밌었어!!', date: '12-10' }
+                    ]
+                }
+            ],
+            free: [
+                {
+                    id: 101,
+                    author: '지민',
+                    title: '기말고사 끝나고 반 전체 떡볶이 파티 어때요?',
+                    content: '시험 준비하느라 다들 고생 많은데, 끝나면 방과 후에 다 같이 맛있는 거 먹었으면 좋겠어요!',
+                    date: '2026-12-14',
+                    likes: 8,
+                    liked: false,
+                    comments: [
+                        { author: '현우', text: '찬성합니다!!', date: '12-14' }
+                    ]
+                }
+            ],
+            notice: [
+                {
+                    id: 201,
+                    author: '담임 선생님',
+                    title: '학급 문집 원고 제출 마감 안내',
+                    content: '이번 주 금요일까지 각자 맡은 파트의 원고와 사진을 아카이브 포털에 올려주세요. 궁금한 점은 자유게시판에 남겨도 됩니다.',
+                    date: '2026-12-15',
+                    pinned: true
+                },
+                {
+                    id: 202,
+                    author: '총무',
+                    title: '겨울방학 전 사물함 정리 안내',
+                    content: '방학식 전날까지 사물함에 있는 개인 물품과 교과서를 모두 챙겨가 주세요.',
+                    date: '2026-12-12',
+                    pinned: false
+                }
+            ]
+        };
+
+        let store = loadData();
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+            } catch (e) {
+                showToast('저장 공간이 부족합니다. 오래된 사진을 정리해 주세요.');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+            // PC 탭 스타일
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.className = 'nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            });
+            document.getElementById(`nav-${tab}`).className = 'nav-tab px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-white text-indigo-600 shadow-sm';
+
+            // 모바일 탭 스타일
+            document.querySelectorAll('.mnav-tab').forEach(btn => {
+                btn.className = 'mnav-tab flex flex-col items-center justify-center flex-1 h-full text-slate-400 font-medium gap-0.5';
+            });
+            document.getElementById(`mnav-${tab}`).className = 'mnav-tab flex flex-col items-center justify-center flex-1 h-full text-indigo-600 font-semibold gap-0.5';
+
+            const meta = {
+                photo: { title: '📷 사진 게시판', desc: '우리 반의 소중한 순간을 자유롭게 올리고 좋아요와 댓글로 소통해요.', btn: '사진 올리기' },
+                free: { title: '💬 자유게시판', desc: '일상 이야기, 건의사항, 질문 등 자유롭게 글을 남겨보세요.', btn: '글 쓰기' },
+                notice: { title: '📢 안내판', desc: '학급의 중요한 공지사항과 일정을 한눈에 확인할 수 있어요.', btn: '공지 등록' }
+            };
+
+            document.getElementById('sectionTitle').textContent = meta[tab].title;
+            document.getElementById('sectionDesc').textContent = meta[tab].desc;
+            document.getElementById('writeBtnLabel').textContent = meta[tab].btn;
+
+            render();
+        }
+
+        function render() {
+            const q = searchQuery.toLowerCase();
+
+            // 1. 사진 게시판 렌더링
+            const photoGrid = document.getElementById('photoGrid');
+            const photos = store.photo.filter(p =>
+                p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q) || p.author.toLowerCase().includes(q)
+            );
+            if (photos.length === 0) {
+                photoGrid.innerHTML = `<div class="col-span-full text-center py-16 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-200">등록된 사진이 없습니다. 첫 번째 사진을 올려보세요!</div>`;
+            } else {
+                photoGrid.innerHTML = photos.map(p => `
+                    <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                        <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+                            <img src="${p.image}" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover">
+                            <button onclick="askDelete('photo', ${p.id})" title="삭제" class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-slate-900/50 hover:bg-rose-600 text-white text-xs flex items-center justify-center backdrop-blur-sm transition-colors">✕</button>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col gap-2">
+                            <div class="flex items-center justify-between text-xs text-slate-400">
+                                <span class="font-semibold text-indigo-600">${escapeHtml(p.author)}</span>
+                                <span>${p.date}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-900 text-base leading-snug">${escapeHtml(p.title)}</h3>
+                            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(p.content)}</p>
+
+                            <div class="pt-3 mt-auto border-t border-slate-100 flex items-center gap-3">
+                                <button onclick="toggleLike('photo', ${p.id})" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors ${p.liked ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                                    <span>${p.liked ? '❤️' : '🤍'}</span>
+                                    <span>${p.likes}</span>
+                                </button>
+                                <span class="text-xs text-slate-400">💬 댓글 ${p.comments.length}</span>
+                            </div>
+
+                            <!-- 댓글 목록 -->
+                            <div class="mt-2 space-y-1.5">
+                                ${p.comments.map(c => `
+                                    <div class="text-xs bg-slate-50 rounded-lg px-2.5 py-1.5 flex justify-between gap-2">
+                                        <div><span class="font-semibold text-slate-700">${escapeHtml(c.author)}:</span> <span class="text-slate-600">${escapeHtml(c.text)}</span></div>
+                                        <span class="text-[10px] text-slate-400 shrink-0">${c.date}</span>
+                                    </div>
+                                `).join('')}
+                                <form onsubmit="addComment(event, 'photo', ${p.id})" class="flex gap-1.5 pt-1">
+                                    <input name="commentAuthor" placeholder="이름" required class="w-16 px-2 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                    <input name="commentText" placeholder="댓글 남기기..." required class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium shrink-0">등록</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+            }
+
+            // 2. 자유게시판 렌더링
+            const freeList = document.getElementById('freeList');
+            const frees = store.free.filter(f =>
+                f.title.toLowerCase().includes(q) || f.content.toLowerCase().includes(q) || f.author.toLowerCase().includes(q)
+            );
+            if (frees.length === 0) {
+                freeList.innerHTML = `<div class="text-center py-16 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-200">작성된 글이 없습니다. 자유롭게 첫 글을 작성해 보세요!</div>`;
+            } else {
+                freeList.innerHTML = frees.map(f => `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2 text-xs text-slate-400 mb-1">
+                                    <span class="font-semibold text-indigo-600">${escapeHtml(f.author)}</span>
+                                    <span>·</span>
+                                    <span>${f.date}</span>
+                                </div>
+                                <h3 class="font-bold text-slate-900 text-base">${escapeHtml(f.title)}</h3>
+                            </div>
+                            <button onclick="askDelete('free', ${f.id})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors shrink-0">삭제</button>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(f.content)}</p>
+                        <div class="flex items-center gap-3 pt-2 border-t border-slate-100">
+                            <button onclick="toggleLike('free', ${f.id})" class="flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg transition-colors ${f.liked ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                                <span>${f.liked ? '❤️' : '🤍'}</span>
+                                <span>${f.likes}</span>
+                            </button>
+                            <span class="text-xs text-slate-400">💬 댓글 ${f.comments.length}</span>
+                        </div>
+                        <div class="space-y-1.5">
+                            ${f.comments.map(c => `
+                                <div class="text-xs bg-slate-50 rounded-lg px-3 py-2 flex justify-between gap-2">
+                                    <div><span class="font-semibold text-slate-700">${escapeHtml(c.author)}:</span> <span class="text-slate-600">${escapeHtml(c.text)}</span></div>
+                                    <span class="text-[10px] text-slate-400 shrink-0">${c.date}</span>
+                                </div>
+                            `).join('')}
+                            <form onsubmit="addComment(event, 'free', ${f.id})" class="flex gap-1.5 pt-1">
+                                <input name="commentAuthor" placeholder="이름" required class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <input name="commentText" placeholder="댓글을 입력하세요..." required class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium shrink-0">등록</button>
+                            </form>
+                        </div>
+                    </article>
+                `).join('');
+            }
+
+            // 3. 안내판 렌더링 (상단 고정 우선 정렬)
+            const noticeList = document.getElementById('noticeList');
+            const notices = store.notice
+                .filter(n => n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q) || n.author.toLowerCase().includes(q))
+                .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            if (notices.length === 0) {
+                noticeList.innerHTML = `<div class="text-center py-16 text-slate-400 text-sm bg-white rounded-2xl border border-dashed border-slate-200">등록된 공지사항이 없습니다.</div>`;
+            } else {
+                noticeList.innerHTML = notices.map(n => `
+                    <article class="bg-white rounded-2xl border ${n.pinned ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-200'} p-5 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex items-center flex-wrap gap-2">
+                                ${n.pinned ? `<span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-bold">📌 중요</span>` : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">안내</span>`}
+                                <h3 class="font-bold text-slate-900 text-base">${escapeHtml(n.title)}</h3>
+                            </div>
+                            <button onclick="askDelete('notice', ${n.id})" class="text-xs text-slate-400 hover:text-rose-500 px-2 py-1 rounded-lg hover:bg-rose-50 transition-colors shrink-0">삭제</button>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(n.content)}</p>
+                        <div class="text-xs text-slate-400 flex items-center gap-2 pt-1">
+                            <span class="font-semibold text-slate-600">${escapeHtml(n.author)}</span>
+                            <span>·</span>
+                            <span>${n.date}</span>
+                        </div>
+                    </article>
+                `).join('');
+            }
+        }
+
+        // 좋아요 토글
+        function toggleLike(tab, id) {
+            const item = store[tab].find(x => x.id === id);
+            if (!item) return;
+            item.liked = !item.liked;
+            item.likes += item.liked ? 1 : -1;
+            saveData();
+            render();
+        }
+
+        // 댓글 추가
+        function addComment(e, tab, id) {
+            e.preventDefault();
+            const form = e.target;
+            const author = form.commentAuthor.value.trim();
+            const text = form.commentText.value.trim();
+            if (!author || !text) return;
+            const item = store[tab].find(x => x.id === id);
+            if (!item) return;
+            const now = new Date();
+            const dateStr = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            item.comments.push({ author, text, date: dateStr });
+            saveData();
+            render();
+            showToast('댓글이 등록되었습니다.');
+        }
+
+        // 작성 모달 제어
+        function openWriteModal() {
+            const modal = document.getElementById('writeModal');
+            document.getElementById('writeForm').reset();
+            compressedImageData = '';
+            document.getElementById('imagePreviewWrap').classList.add('hidden');
+
+            const titles = { photo: '새 사진 올리기', free: '자유게시판 글 쓰기', notice: '안내판 공지 등록' };
+            document.getElementById('modalTitle').textContent = titles[currentTab];
+
+            document.getElementById('photoUploadField').classList.toggle('hidden', currentTab !== 'photo');
+            document.getElementById('pinOptionField').classList.toggle('hidden', currentTab !== 'notice');
+            document.getElementById('inputImage').required = (currentTab === 'photo');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWriteModal() {
+            const modal = document.getElementById('writeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 이미지 자동 압축/리사이징
+        document.getElementById('inputImage').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 1000;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > MAX_WIDTH) {
+                        height = Math.round((height * MAX_WIDTH) / width);
+                        width = MAX_WIDTH;
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    compressedImageData = canvas.toDataURL('image/jpeg', 0.78);
+                    document.getElementById('imagePreview').src = compressedImageData;
+                    document.getElementById('imagePreviewWrap').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 글 제출
+        document.getElementById('writeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const author = document.getElementById('inputAuthor').value.trim();
+            const title = document.getElementById('inputTitle').value.trim();
+            const content = document.getElementById('inputContent').value.trim();
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            if (currentTab === 'photo') {
+                if (!compressedImageData) {
+                    showToast('사진을 선택해 주세요.');
+                    return;
+                }
+                store.photo.unshift({
+                    id: Date.now(),
+                    author, title, content,
+                    image: compressedImageData,
+                    date: dateStr,
+                    likes: 0, liked: false, comments: []
+                });
+            } else if (currentTab === 'free') {
+                store.free.unshift({
+                    id: Date.now(),
+                    author, title, content,
+                    date: dateStr,
+                    likes: 0, liked: false, comments: []
+                });
+            } else if (currentTab === 'notice') {
+                const pinned = document.getElementById('inputPinned').checked;
+                store.notice.unshift({
+                    id: Date.now(),
+                    author, title, content,
+                    date: dateStr,
+                    pinned
+                });
+            }
+
+            saveData();
+            closeWriteModal();
+            render();
+            showToast('게시물이 등록되었습니다!');
+        });
+
+        // 삭제 모달 제어
+        function askDelete(tab, id) {
+            deleteTarget = { tab, id };
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            deleteTarget = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmDelete() {
+            if (!deleteTarget) return;
+            const { tab, id } = deleteTarget;
+            store[tab] = store[tab].filter(x => x.id !== id);
+            saveData();
+            closeDeleteModal();
+            render();
+            showToast('삭제되었습니다.');
+        }
+
+        // 검색 이벤트
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            render();
+        });
+
+        // 초기 렌더링
+        render();
+    </script>
+</body>
+</html>
